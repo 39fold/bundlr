@@ -25,159 +25,321 @@
   <style>
     :root {
       color-scheme: dark;
-      font: 15px/1.5 system-ui, sans-serif;
-      --page: #0f172a;
-      --text: #f1f5f9;
-      --muted: #cbd5e1;
-      --field: #1e293b;
-      --border: #94a3b8;
-      --button: #1e293b;
-      --button-hover: #334155;
-      --primary: #93c5fd;
-      --primary-hover: #bfdbfe;
-      --primary-text: #0f172a;
-      --danger: #fca5a5;
-      --danger-hover: #fecaca;
-      --danger-text: #450a0a;
-      --disabled: #334155;
-      --focus: #facc15;
-      --log: #020617;
-      --stderr: #fca5a5;
+      font: 16px/1.45 system-ui, sans-serif;
+      --page: #10191d;
+      --surface: #1b282e;
+      --field: #131f24;
+      --ink: #f2f6f5;
+      --muted: #aec0c6;
+      --line: #35464c;
+      --edge: #647d86;
+      --accent: #9ceec9;
+      --tint: #213f36;
+      --marker: #285448;
+      --danger: #ffb4a2;
+      --focus: #8bc2ff;
     }
     :root[data-theme="light"] {
       color-scheme: light;
-      --page: #f8fafc;
-      --text: #0f172a;
-      --muted: #475569;
-      --field: #ffffff;
-      --border: #64748b;
-      --button: #e2e8f0;
-      --button-hover: #cbd5e1;
-      --primary: #1d4ed8;
-      --primary-hover: #1e40af;
-      --primary-text: #ffffff;
-      --danger: #b91c1c;
-      --danger-hover: #991b1b;
-      --danger-text: #ffffff;
-      --disabled: #e2e8f0;
-      --focus: #1d4ed8;
-      --log: #ffffff;
-      --stderr: #b91c1c;
+      --page: #fcf8f0;
+      --surface: #fff;
+      --field: #fff;
+      --ink: #102f41;
+      --muted: #506573;
+      --line: #d9e2df;
+      --edge: #809097;
+      --accent: #11634f;
+      --tint: #ebfaf2;
+      --marker: #a5f2c7;
+      --danger: #a33621;
+      --focus: #236fbd;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--page); color: var(--text); }
-    main { max-width: 720px; margin: auto; padding: clamp(16px, 4vw, 28px); }
-    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-    h1 { margin: 0; font-size: 28px; }
-    .subtitle { margin: 4px 0 24px; color: var(--muted); }
-    label { display: block; margin: 14px 0 6px; font-weight: 600; }
-    input, select, button { font: inherit; }
-    input, select {
-      width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px;
-      background: var(--field); color: var(--text);
+    body { margin: 0; background: var(--page); color: var(--ink); }
+    svg { display: block; flex: none; }
+    header, .brand, button, .intro, .targets label, .actions {
+      display: flex; align-items: center; gap: 10px;
+    }
+    header {
+      max-width: 1280px; margin: auto; padding: 20px clamp(16px, 4vw, 56px);
+      font-size: .9rem;
+    }
+    .brand { margin-right: auto; font-size: 1.65rem; letter-spacing: -.06em; font-weight: 800; }
+    .brand svg { color: var(--accent); }
+    .version { font-size: .8rem; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+    input, select, button { font: inherit; color: inherit; }
+    button {
+      justify-content: center; min-height: 44px; padding: 8px 16px;
+      background: transparent; border: 1px solid transparent; border-radius: 99px;
+      cursor: pointer; font-weight: 650;
+    }
+    button:enabled:hover { background: var(--tint); }
+    #theme { border-color: var(--line); background-color: var(--surface); }
+    #theme:hover { border-color: var(--accent); }
+    #theme::after {
+      content: ""; width: 30px; height: 18px; border-radius: 99px;
+      background: radial-gradient(circle at 9px, white 6px, transparent 7px) var(--muted);
+    }
+    #theme[aria-pressed="true"]::after {
+      background: radial-gradient(circle at 21px, #102f41 6px, transparent 7px) var(--accent);
+    }
+    #quit { color: var(--muted); }
+    #quit:enabled:hover { color: var(--danger); background: var(--surface); }
+    main { max-width: 880px; margin: 0 auto 40px; padding: 0 24px; }
+    .intro { justify-content: space-between; padding: 0 16px 18px 6px; }
+    h1 { margin: 0; font-size: clamp(2rem, 5vw, 2.7rem); letter-spacing: -.05em; line-height: 1.12; }
+    h1 span { position: relative; white-space: nowrap; }
+    h1 span::before {
+      content: ""; position: absolute; z-index: -1; inset: 63% -.04em 6%;
+      background: var(--marker); transform: rotate(-1.5deg); border-radius: 12% 5% 15% 6%;
+    }
+    .intro p { color: var(--muted); font-size: 1.08rem; margin: 12px 0 0; text-wrap: pretty; }
+    .mascot { width: 160px; }
+    form {
+      padding: clamp(20px, 3.5vw, 36px); background: var(--surface); border: 1px solid var(--line);
+      border-radius: 22px; box-shadow: 0 3px 0 #0000000c, 0 10px 28px #0719210d;
+    }
+    .fields, .targets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 22px; }
+    .source { grid-column: 1 / -1; }
+    label, legend { display: block; padding: 0; margin: 0 0 6px; font-weight: 650; font-size: .94rem; }
+    input:not([type="checkbox"]), select {
+      display: block; width: 100%; min-height: 46px; padding: 10px 13px;
+      background: var(--field); border: 1px solid var(--edge); border-radius: 10px;
     }
     input::placeholder { color: var(--muted); opacity: 1; }
-    .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
-    fieldset { min-width: 0; margin: 14px 0 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; }
-    legend { font-weight: 600; }
-    .targets { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
-    .targets label { display: flex; min-height: 32px; gap: 8px; align-items: center; margin: 0; font-weight: 400; }
-    .targets input { width: 20px; height: 20px; min-height: 20px; flex-shrink: 0; padding: 0; accent-color: var(--primary); }
-    .actions { display: flex; gap: 10px; margin: 18px 0; flex-wrap: wrap; }
-    details { margin-top: 14px; }
-    summary { cursor: pointer; font-weight: 600; }
-    button {
-      min-height: 44px; padding: 9px 18px; border: 1px solid var(--border); border-radius: 6px;
-      background: var(--button); color: var(--text); cursor: pointer;
+    #source, #outputDirectory, pre { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+    .with-icon { position: relative; }
+    .with-icon svg {
+      position: absolute; top: 50%; transform: translateY(-50%); left: 14px;
+      color: var(--muted); pointer-events: none;
     }
-    button:hover:not(:disabled) { background: var(--button-hover); }
-    #theme { display: inline-flex; align-items: center; gap: 8px; }
-    #theme::before { content: ""; width: 10px; height: 10px; border: 1px solid currentColor; border-radius: 50%; }
-    #theme[aria-pressed="true"]::before { background: currentColor; }
-    #package { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
-    #package:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
-    #cancel { background: var(--danger); color: var(--danger-text); border-color: var(--danger); }
-    #cancel:hover:not(:disabled) { background: var(--danger-hover); border-color: var(--danger-hover); }
-    button:disabled, #package:disabled, #cancel:disabled, input:disabled, select:disabled {
-      background: var(--disabled); color: var(--muted); border-color: var(--border); opacity: 1; cursor: not-allowed;
+    #outputDirectory { padding-left: 44px; }
+    select { appearance: none; cursor: pointer; padding: 10px 40px 10px 13px; }
+    .with-icon .arrow { left: auto; right: 14px; color: var(--ink); }
+    fieldset { min-width: 0; margin: 22px 0 0; padding: 0; border: none; }
+    .targets { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .targets label {
+      margin: 0; padding: 12px; line-height: 1.3; cursor: pointer;
+      border-radius: 12px; border: 1px solid var(--edge);
     }
+    .targets small { display: block; font-size: .82rem; color: var(--muted); font-weight: 500; }
+    .targets input { width: 18px; height: 18px; margin: 0 0 0 auto; flex: none; accent-color: var(--accent); cursor: pointer; }
+    .targets label:has(:checked) { background: var(--tint); border-color: var(--accent); color: var(--accent); }
+    .targets label:has(:enabled):hover, input:enabled:hover, select:enabled:hover { border-color: var(--accent); }
+    .actions { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 22px; gap: 24px; align-items: end; }
+    .destination { flex: 1; min-width: 0; }
+    .actions button { min-height: 46px; min-width: 190px; padding: 10px 24px; font-size: 1.05rem; font-weight: 750; }
+    #package { background: #a5f2c7; color: #0c332b; border-color: #74dca6; box-shadow: 0 2px 0 #4ba67c; }
+    #package:enabled:hover { background: #87edb4; }
+    #cancel { color: var(--danger); border-color: currentColor; }
+    #cancel:enabled:hover { background: var(--field); }
+    #cancel:disabled, .actions:has(#cancel:enabled) #package, pre:empty { display: none; }
+    button:disabled, input:disabled, select:disabled { opacity: .65; cursor: not-allowed; }
     :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-    #status { min-height: 24px; margin-top: 16px; }
+    #status:not(:empty) { margin-top: 22px; font-weight: 650; overflow-wrap: anywhere; scroll-margin-bottom: 24px; }
+    #status[data-state="done"] { color: var(--accent); }
+    #status[data-state="error"] { color: var(--danger); }
+    .stderr { color: var(--muted); }
     pre {
-      min-height: 160px; max-height: 240px; overflow: auto; margin: 8px 0 0; padding: 12px;
-      border: 1px solid var(--border); border-radius: 6px; background: var(--log); color: var(--text);
-      white-space: pre-wrap; overflow-wrap: anywhere;
+      max-height: 240px; overflow: auto; margin: 12px 0 0; padding: 16px;
+      border-radius: 10px; background: var(--field); border: 1px solid var(--line);
+      white-space: pre-wrap; overflow-wrap: anywhere; font-size: .875rem;
     }
-    .stderr { color: var(--stderr); }
-    @media (max-width: 560px) {
-      .row, .targets { grid-template-columns: minmax(0, 1fr); }
-      .row { gap: 0; }
+    @media (min-width: 841px) and (max-height: 800px) {
+      header { padding-block: 12px; }
+      .intro { padding-bottom: 12px; }
+      .mascot { width: 124px; }
+      form { padding-block: 24px; }
+      .fields { row-gap: 14px; }
+      .actions { margin-top: 20px; padding-top: 16px; }
+    }
+    @media (max-width: 840px) {
+      .targets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .mascot { width: 125px; }
+    }
+    @media (max-width: 620px) {
+      header { padding: 12px 14px; gap: 4px; }
+      .brand { gap: 6px; font-size: 1.35rem; }
+      .version, #quit span { display: none; }
+      header button { padding: 8px 12px; }
+      main { padding: 0 12px; }
+      .intro { padding: 14px 6px 22px; }
+      .intro p { font-size: .96rem; margin-top: 8px; }
+      .mascot { width: 24%; }
+      form { padding: 18px; border-radius: 16px; }
+      .fields { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .actions { flex-direction: column; align-items: stretch; gap: 18px; }
+      .targets label { gap: 6px; padding: 10px 8px; }
+      .targets svg { width: 20px; }
+    }
+    @media (max-width: 400px) {
+      header { padding-inline: 10px; flex-wrap: wrap; font-size: .82rem; }
+      .brand { font-size: 1.2rem; gap: 4px; }
+      .brand svg { width: 26px; }
+      #theme { padding-inline: 9px; gap: 6px; }
+      .targets label { font-size: .875rem; }
+    }
+    @media (max-width: 375px) {
+      .targets { grid-template-columns: minmax(0, 1fr); }
+      .targets small { display: inline; }
     }
     @media (forced-colors: active) {
       :focus-visible { outline-color: Highlight; }
+      select { appearance: auto; }
+      .with-icon .arrow { display: none; }
+      #theme::after { content: "Off"; width: auto; height: auto; }
+      #theme[aria-pressed="true"]::after { content: "On"; }
     }
   </style>
 </head>
 <body>
+  <header>
+    <div class="brand" title="Bundlr @@VERSION@@ on @@TARGET@@">
+      <svg aria-hidden="true" width="34" height="36" viewBox="0 0 34 36" fill="currentColor">
+        <path d="M17 1 32 9 17 17 2 9Z M1 11 16 19V35L1 27Z M33 11 18 19V35L33 27Z"/>
+        <path d="m9 5 15 8.5v7" stroke="var(--page)" stroke-width="3" fill="none"/>
+      </svg>
+      Bundlr <span class="version">v@@VERSION@@</span>
+    </div>
+    <button id="theme" type="button" aria-pressed="true">Dark mode</button>
+    <button id="quit" type="button" aria-label="Quit Bundlr" title="Quit Bundlr">
+      <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <path d="M12 2v9M6 5.4a9 9 0 1 0 12 0"/>
+      </svg>
+      <span>Quit Bundlr</span>
+    </button>
+  </header>
   <main>
-    <header>
-      <h1>Bundlr</h1>
-      <button id="theme" type="button" aria-pressed="true">Dark mode</button>
-    </header>
-    <p class="subtitle">Package a Python application for @@TARGET@@. Version @@VERSION@@</p>
+    <div class="intro">
+      <div>
+        <h1>Package a <span>Python app</span></h1>
+        <p>People can run your app without installing Python.</p>
+      </div>
+      <svg class="mascot" aria-hidden="true" viewBox="0 0 172 134" fill="none" stroke="#102125" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round">
+        <ellipse cx="87" cy="119" rx="58" ry="6" fill="var(--ink)" stroke="none" opacity=".12"/>
+        <path d="m38 57 46-15 48 13-43 21Z" fill="#ac6942"/>
+        <path d="M96 80c16-42-31-13-31-43 0-10 7-19 20-21 17-4 32 7 28 17-2 6-10 9-22 8 25 3 40 14 31 30" fill="#93e9b4"/>
+        <path d="M83 40c16 4 37 15 28 35l-14 4c11-31-26-19-24-42" fill="#fff1b2" stroke="none"/>
+        <path d="M80 39q4 3 11 2M98 40q10 1 15-7"/>
+        <ellipse cx="93" cy="28" rx="3" ry="4.5" fill="#102125" stroke="none"/>
+        <path d="M107 29h.2" stroke-width="3.5"/>
+        <path d="M85 34h4" stroke="#ff9578" stroke-width="4"/>
+        <path d="M107 39q7 6 17 2m-6 2 5 4" stroke="#f98276"/>
+        <path d="m38 57 51 14 43-16-2 49-42 19-48-16Z" fill="#f2b76c"/>
+        <path d="m89 71 43-16-2 49-42 19Z" fill="#d48b4d"/>
+        <path d="m38 57-13 14 51 16 13-16 14 13 43-18-14-11-43 16Z" fill="#ffda91"/>
+        <path d="m55 81 13 4v16l-6-5-7 1Z" stroke="none" fill="#ffebbe"/>
+        <path d="m109 97 12-5m-12 11 7-3"/>
+        <g stroke="var(--accent)">
+          <path d="m43 22 5 10m-21 6 12 3m102 45 8 5"/>
+          <path d="M144 19q0 10-9 11 9 1 9 11 1-10 10-11-9-1-10-11ZM20 89q0 7-6 8 6 1 6 8 1-7 7-8-6-1-7-8Z" fill="var(--accent)" stroke-width="1.5"/>
+        </g>
+      </svg>
+    </div>
     <form id="form">
-      <label for="source">PyPI requirement or HTTPS Git URL</label>
-      <input id="source" required placeholder="example-app==1.0.0">
-      <div class="row">
+      <div class="fields">
+        <div class="source">
+          <label for="source">PyPI requirement or HTTPS Git URL</label>
+          <input id="source" required placeholder="example-app==1.0.0" spellcheck="false" autocapitalize="off">
+        </div>
         <div>
           <label for="applicationName">Application name</label>
           <input id="applicationName" placeholder="Auto-detect">
         </div>
         <div>
           <label for="command">Application entry point</label>
-          <input id="command" placeholder="Auto-detect">
+          <input id="command" placeholder="Auto-detect" spellcheck="false" autocapitalize="off">
         </div>
-      </div>
-      <div class="row">
         <div>
           <label for="applicationKind">Application kind</label>
-          <select id="applicationKind">
-            <option value="auto">Auto-detect</option>
-            <option value="windowed">Windowed</option>
-            <option value="console">Console</option>
-          </select>
+          <div class="with-icon">
+            <select id="applicationKind">
+              <option value="auto">Auto-detect</option>
+              <option value="windowed">Windowed</option>
+              <option value="console">Console</option>
+            </select>
+            <svg class="arrow" aria-hidden="true" width="16" height="10" viewBox="0 0 16 10">
+              <path d="m2 2 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
+            </svg>
+          </div>
         </div>
         <div>
           <label for="python">Python version</label>
           <input id="python" value="3.12">
         </div>
       </div>
-      <label for="outputDirectory">Output directory</label>
-      <input id="outputDirectory" value="dist">
       <fieldset>
         <legend>Target platforms</legend>
         <div class="targets">
-          <label><input type="checkbox" name="target" value="linux-x86_64" @@linux-x86_64@@>Linux x64</label>
-          <label><input type="checkbox" name="target" value="windows-x86_64" @@windows-x86_64@@>Windows x64</label>
-          <label><input type="checkbox" name="target" value="macos-arm64" @@macos-arm64@@>macOS Apple Silicon</label>
-          <label><input type="checkbox" name="target" value="macos-x86_64" @@macos-x86_64@@>macOS Intel</label>
+          <label>
+            <svg aria-hidden="true" width="26" height="28" viewBox="0 0 26 28" fill="currentColor">
+              <path d="M13 1C6 1 8 8 6 12S2 17 4 22l-3 2 8 3 2-2h4l2 2 8-3-3-2c2-5-1-7-3-11S20 1 13 1Z"/>
+              <g fill="var(--surface)">
+                <ellipse cx="13" cy="17" rx="6" ry="7"/>
+                <ellipse cx="11" cy="7" rx="1.5" ry="2"/><ellipse cx="15" cy="7" rx="1.5" ry="2"/>
+                <path d="m10 10 3-2 3 2-3 2Z"/>
+              </g>
+            </svg>
+            <span>Linux <small>x64</small></span>
+            <input type="checkbox" name="target" value="linux-x86_64" @@linux-x86_64@@>
+          </label>
+          <label>
+            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M1 1h10v10H1zm12 0h10v10H13zM1 13h10v10H1zm12 0h10v10H13z"/>
+            </svg>
+            <span>Windows <small>x64</small></span>
+            <input type="checkbox" name="target" value="windows-x86_64" @@windows-x86_64@@>
+          </label>
+          <label>
+            <svg aria-hidden="true" width="25" height="28" viewBox="0 0 25 28" fill="currentColor">
+              <path id="apple" d="M13 7q0-5 6-6 0 5-6 6ZM22 10c-4-6-8-1-10-2C3 4-1 13 4 22c5 9 6 1 12 4 3 1 6-3 7-7-5-2-6-7-1-9Z"/>
+            </svg>
+            <span>macOS <small>Apple Silicon</small></span>
+            <input type="checkbox" name="target" value="macos-arm64" @@macos-arm64@@>
+          </label>
+          <label>
+            <svg aria-hidden="true" width="25" height="28" viewBox="0 0 25 28" fill="currentColor">
+              <use href="#apple"/>
+            </svg>
+            <span>macOS <small>Intel</small></span>
+            <input type="checkbox" name="target" value="macos-x86_64" @@macos-x86_64@@>
+          </label>
         </div>
       </fieldset>
       <div class="actions">
-        <button id="package" type="submit">Package</button>
+        <div class="destination">
+          <label for="outputDirectory">Output directory</label>
+          <div class="with-icon">
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M2 19V5a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/>
+            </svg>
+            <input id="outputDirectory" value="dist" spellcheck="false" autocapitalize="off">
+          </div>
+        </div>
+        <button id="package" type="submit">
+          Package app
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5">
+            <path d="M3 12h17m-7-7 7 7-7 7"/>
+          </svg>
+        </button>
         <button id="cancel" type="button" disabled>Cancel</button>
       </div>
-      <button id="quit" type="button">Quit Bundlr</button>
+      <div id="status" role="status"></div>
+      <pre id="output" tabindex="0" aria-label="Packaging output"></pre>
     </form>
-    <div id="status" role="status"></div>
-    <pre id="output" tabindex="0" aria-label="Packaging output"></pre>
   </main>
   <script nonce="@@TOKEN@@">
     const form = document.querySelector("#form");
     const packageButton = document.querySelector("#package");
     const cancel = document.querySelector("#cancel");
+    const quit = document.querySelector("#quit");
     const status = document.querySelector("#status");
     const output = document.querySelector("#output");
+    const setStatus = (message, state = "") => {
+      status.dataset.state = state;
+      status.textContent = message;
+      status.scrollIntoView({block: "nearest"});
+    };
 
     const token = "@@TOKEN@@";
     const post = (route, value) => fetch(route, {
@@ -186,22 +348,29 @@
       body: value === undefined ? undefined : JSON.stringify(value),
     });
     const receiveOutput = (stream, text) => {
+      const first = !output.hasChildNodes();
       const span = document.createElement("span");
       if (stream === "stderr") span.className = "stderr";
       span.textContent = text;
       output.append(span);
       output.scrollTop = output.scrollHeight;
+      if (first) output.scrollIntoView({block: "nearest"});
     };
 
     let stopped = false;
     let cancelRequested = false;
+    const setPackaging = (busy) => {
+      const moveFocus = document.activeElement === (busy ? packageButton : cancel);
+      packageButton.disabled = busy;
+      cancel.disabled = !busy;
+      if (moveFocus) (busy ? cancel : packageButton).focus({preventScroll: true});
+    };
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       cancelRequested = false;
       output.textContent = "";
-      status.textContent = "Packaging application…";
-      packageButton.disabled = true;
-      cancel.disabled = false;
+      setPackaging(true);
+      setStatus("Packaging application…");
       try {
         const response = await post("/package", {
           source: document.querySelector("#source").value,
@@ -230,7 +399,7 @@
               if (event.type === "error") throw new Error(event.message);
               if (event.type === "done") {
                 completed = true;
-                if (!stopped) status.textContent = "Created " + event.results.map((result) => result.archivePath).join(", ") + ".";
+                if (!stopped) setStatus("Created " + event.results.map((result) => result.archivePath).join(", ") + ".", "done");
               }
             }
             if (done) break;
@@ -241,27 +410,30 @@
           reader.releaseLock();
         }
       } catch (error) {
-        if (!stopped) status.textContent = "Error: " + (cancelRequested ? "Cancelled by the user." : (error.message ?? String(error)));
+        if (!stopped) {
+          const message = cancelRequested ? "Cancelled by the user." : (error.message ?? String(error));
+          setStatus("Error: " + message, cancelRequested ? "cancelled" : "error");
+        }
       } finally {
-        if (!stopped) packageButton.disabled = false;
-        cancel.disabled = true;
+        if (!stopped) setPackaging(false);
       }
     });
 
     cancel.addEventListener("click", async () => {
       cancelRequested = true;
-      status.textContent = "Cancelling…";
+      setStatus("Cancelling…");
       await post("/cancel");
     });
-    document.querySelector("#quit").addEventListener("click", async () => {
+    quit.addEventListener("click", async () => {
       try {
         const response = await post("/quit");
         if (!response.ok) throw new Error(await response.text());
         stopped = true;
+        quit.disabled = true;
         form.querySelectorAll("button, input, select").forEach((element) => element.disabled = true);
-        status.textContent = "Bundlr stopped.";
+        setStatus("Bundlr stopped.");
       } catch (error) {
-        status.textContent = "Could not stop Bundlr: " + (error.message ?? String(error));
+        setStatus("Could not stop Bundlr: " + (error.message ?? String(error)), "error");
       }
     });
   </script>
