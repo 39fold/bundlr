@@ -179,14 +179,19 @@ browser :: proc(requested: string) -> Error {
     for field, value in (map[string]string{"#source" = fmt.aprintf("black==%s", BLACK_VERSION), "#command" = "black", "#applicationName" = "BlackBrowser", "#outputDirectory" = output}) {
         if e := browser_fill(&socket, field, value); e != nil { return e }
     }
+    if _, e := evaluate(&socket, `document.querySelector("#package").focus()`); e != nil { return e }
     if e := browser_click(&socket, "#package"); e != nil { return e }
     if e := browser_output(&socket); e != nil { return e }
+    controls := evaluate(&socket, `document.activeElement.id === "cancel" && document.querySelector("#output").getClientRects().length > 0`) or_return
+    if good, ok := controls.(bool); !ok || !good { return "Expected focus on Cancel and visible progress while packaging." }
     busy_body := b.json_text(struct { source, applicationKind: string, targets: []string }{fmt.aprintf("black==%s", BLACK_VERSION), "console", []string{"linux-x86_64"}})
     busy := http_request(host, "/package", "POST", busy_body, token, origin) or_return
     if busy.status != 409 { return "Browser admitted a concurrent build." }
     if e := browser_click(&socket, "#cancel"); e != nil { return e }
     cancelled := browser_status(&socket, "Error:") or_return
     if !strings.contains(strings.to_lower(cancelled), "cancel") && !strings.contains(strings.to_lower(cancelled), "abort") { return "Rendered browser cancellation was not reported." }
+    focused := evaluate(&socket, `document.activeElement.id`) or_return
+    if json_string(focused) != "package" { return "Package button did not regain focus after cancellation." }
     if e := empty_output(output); e != nil { return e }
     if e := browser_click(&socket, "#package"); e != nil { return e }
     if _, e := browser_status(&socket, "Created "); e != nil { return e }
@@ -197,6 +202,8 @@ browser :: proc(requested: string) -> Error {
     if e := browser_output(&socket); e != nil { return e }
     if e := browser_click(&socket, "#quit"); e != nil { return e }
     if _, e := browser_status(&socket, "Bundlr stopped."); e != nil { return e }
+    stopped := evaluate(&socket, `!document.querySelector("#quit:enabled, #form :is(input, select, button):enabled")`) or_return
+    if good, ok := stopped.(bool); !ok || !good { return "Build or quit controls remained enabled after shutdown." }
     if e := await_background(&app, 20*time.Second); e != nil { return e }
     if app.state.exit_code != 0 { return "Browser quit did not exit cleanly." }
     if e := empty_output(shutdown); e != nil { return e }
@@ -216,6 +223,14 @@ browser_themes :: proc(socket: ^WebSocket) -> Error {
         if json_string(value) != expected { return "Browser theme did not default to dark or toggle to light." }
         layout := evaluate(socket, `getComputedStyle(document.documentElement).colorScheme === document.documentElement.dataset.theme && document.documentElement.scrollWidth <= innerWidth`) or_return
         if good, ok := layout.(bool); !ok || !good { return "Browser theme scheme or responsive layout changed." }
+        form := evaluate(socket, `(() => {
+const visible = element => element.getClientRects().length > 0;
+return [...document.querySelectorAll('#form input, #form select')].every(field =>
+  visible(field) && [...field.labels].some(label => visible(label) && label.textContent.trim())
+) && visible(document.querySelector('#package')) && !visible(document.querySelector('#cancel'))
+  && !visible(document.querySelector('#output'));
+})()`) or_return
+        if good, ok := form.(bool); !ok || !good { return "Expected labelled fields and only relevant controls before packaging." }
         if _, e := evaluate(socket, `document.querySelector('#theme').focus()`); e != nil { return e }
         for event_type in ([2]string{"keyDown", "keyUp"}) {
             params := struct { type, key, code: string, windowsVirtualKeyCode: int }{event_type, " ", "Space", 32}
