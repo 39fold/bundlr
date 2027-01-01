@@ -8,6 +8,10 @@ The native Odin executable embeds its browser UI and verified uv payload. Build
 and test tooling is also Odin; no host scripting runtime or package installation
 is required.
 
+[Package Black with Bundlr](https://39fold.github.io/#bundlr) and check
+which Python interpreter the extracted launcher uses on Linux.
+[More projects from 39fold](https://39fold.github.io/#work)
+
 ## Build from source
 
 Install the pinned Odin compiler: `odin version dev-2026-11-nightly:9a69916`,
